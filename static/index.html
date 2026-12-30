@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בריאותי באחריותי</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/art.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="card">
+      <div class="arch" aria-hidden="true">🌿</div>
+      <h1 data-t="brand"></h1>
+      <p data-t="loginLead"></p>
+      <label for="password" data-t="password"></label>
+      <input id="password" type="password" autocomplete="current-password" required maxlength="200">
+      <button type="submit" class="primary" data-t="enter"></button>
+      <button type="button" class="soft lang"></button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header class="top">
+      <h1><span aria-hidden="true">🌿</span> <span data-t="brand"></span></h1>
+      <nav>
+        <button id="tab-chat" type="button" class="tab" data-t="chat"></button>
+        <div class="menu">
+          <button id="tab-catalog" type="button" class="tab" aria-expanded="false" aria-controls="categories"><span data-t="categories"></span> <span aria-hidden="true">▾</span></button>
+          <ul id="categories" class="dropdown" hidden></ul>
+        </div>
+        <button type="button" class="soft lang"></button>
+        <button id="logout" type="button" class="soft" data-t="logout"></button>
+      </nav>
+    </header>
+
+    <section id="chat" class="chat">
+      <div id="messages" class="messages" role="log" aria-live="polite"></div>
+      <p id="status" class="status" role="status"></p>
+      <form id="composer" class="composer">
+        <p class="notice" data-t="privacy"></p>
+        <div class="row">
+          <textarea id="input" rows="2" maxlength="500" dir="auto" aria-describedby="counter"></textarea>
+          <button id="send" type="submit" class="primary" data-t="send"></button>
+        </div>
+        <div class="row foot">
+          <button id="new-chat" type="button" class="soft" data-t="newChat"></button>
+          <span id="counter">0/500</span>
+        </div>
+      </form>
+    </section>
+
+    <section id="catalog" class="catalog" hidden>
+      <h2 id="category-title"></h2>
+      <div id="products" class="grid"></div>
+    </section>
+  </div>
+</body>
+</html>

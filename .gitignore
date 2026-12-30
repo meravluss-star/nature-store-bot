@@ -4,3 +4,9 @@
 node_modules/
 uploads/
 *.log
+.venv/
+__pycache__/
+*.db
+# Originals saved from the image tool; the site uses the .jpg versions
+static/products/*.png
+.pytest_cache/
