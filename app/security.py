@@ -53,11 +53,15 @@ def _recent(db: Session, kind: str, *who) -> int:
                      .where(Hit.kind == kind, Hit.created_at >= since, or_(*who))) or 0
 
 
-def check_password(db: Session, candidate: str, address: str) -> None:
+def check_login(db: Session, username: str, candidate: str, address: str) -> None:
     if _recent(db, "password", Hit.address == address) >= MAX_PASSWORD_FAILURES:
         raise HTTPException(429, "locked")
     expected = settings.customer_password
-    if not expected or not hmac.compare_digest(candidate.encode(), expected.encode()):
+    name = settings.customer_username
+    # The name ignores case (phones capitalise the first letter); both are always compared.
+    name_ok = hmac.compare_digest(username.strip().casefold().encode(), name.casefold().encode())
+    password_ok = hmac.compare_digest(candidate.encode(), expected.encode())
+    if not (name and expected and name_ok and password_ok):
         db.add(Hit(kind="password", address=address))
         db.commit()
         log_event(db, "login")

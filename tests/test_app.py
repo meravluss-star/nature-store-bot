@@ -8,6 +8,8 @@ from app.agent import Turn
 from app.db import Message, SecurityEvent, Usage
 from app.security import REMOVED, strip_links
 
+LOGIN = {"username": "test-user", "password": "test-password"}
+
 
 def events(response):
     return [json.loads(line[6:]) for line in response.text.split("\n\n") if line.startswith("data: ")]
@@ -99,14 +101,20 @@ def test_the_31st_message_in_an_hour_is_refused(signed_in):
         assert ask(signed_in, "שלום").status_code == 200
     assert ask(signed_in, "שלום").status_code == 429
     signed_in.cookies.clear()
-    signed_in.post("/api/login", json={"password": "test-password"})
+    signed_in.post("/api/login", json=LOGIN)
     assert ask(signed_in, "שלום").status_code == 429  # a new cookie does not reset it
+
+
+def test_login_needs_both_the_username_and_the_password(client):
+    assert client.post("/api/login", json={"password": "test-password"}).status_code == 422
+    assert client.post("/api/login", json={**LOGIN, "username": "someone"}).status_code == 401
+    assert client.post("/api/login", json={**LOGIN, "username": " Test-User "}).status_code == 200
 
 
 def test_five_wrong_passwords_block_the_login(client):
     for _ in range(5):
-        assert client.post("/api/login", json={"password": "nope"}).status_code == 401
-    assert client.post("/api/login", json={"password": "test-password"}).status_code == 429
+        assert client.post("/api/login", json={**LOGIN, "password": "nope"}).status_code == 401
+    assert client.post("/api/login", json=LOGIN).status_code == 429
 
 
 def test_at_the_daily_cap_the_model_is_not_called(signed_in, db):
@@ -120,7 +128,7 @@ def test_at_the_daily_cap_the_model_is_not_called(signed_in, db):
 def test_one_browser_does_not_see_another_browsers_chat(signed_in):
     ask(signed_in, "סוד שלי")
     signed_in.cookies.clear()
-    signed_in.post("/api/login", json={"password": "test-password"})
+    signed_in.post("/api/login", json=LOGIN)
     assert signed_in.get("/api/history").json() == []
 
 

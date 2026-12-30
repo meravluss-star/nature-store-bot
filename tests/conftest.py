@@ -7,6 +7,7 @@ os.environ.update({
     "APP_ENV": "local",
     "MODEL_PROVIDER": "fake",
     "DATABASE_URL": f"sqlite:///{Path(tempfile.mkdtemp()) / 'test.db'}",
+    "CUSTOMER_USERNAME": "test-user",
     "CUSTOMER_PASSWORD": "test-password",
     "SESSION_SECRET": "test-secret",
     "ANTHROPIC_API_KEY": "",
@@ -43,5 +44,5 @@ def db():
 
 @pytest.fixture
 def signed_in(client):
-    assert client.post("/api/login", json={"password": "test-password"}).status_code == 200
+    assert client.post("/api/login", json={"username": "test-user", "password": "test-password"}).status_code == 200
     return client
