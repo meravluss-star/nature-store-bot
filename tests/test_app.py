@@ -133,3 +133,16 @@ def test_reply_language_follows_the_question():
     product = [{"name": "שמן לבנדר", "name_en": "Lavender Oil", "price": 40}]
     assert localize(product, "he") == [{"name": "שמן לבנדר", "price": 40}]
     assert localize(product, "en") == [{"name": "Lavender Oil", "price": 40}]
+
+
+def test_text_before_a_tool_call_is_not_shown():
+    from app.agent import FakeModel, Turn, run_turn
+    from app.db import SessionLocal, init_db
+
+    init_db()
+    model = FakeModel()
+    use = {"type": "tool_use", "id": "t1", "name": "search_products", "input": {"query": "ויטמין"}}
+    model.turns = [("I'll check.", Turn("tool_use", [use])), ("כן, יש.", Turn())]
+    with SessionLocal() as db:
+        shown = [e["text"] for e in run_turn(db, "narration", "יש ויטמין?", "he", model) if e["type"] == "text"]
+    assert shown == ["כן, יש."]

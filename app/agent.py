@@ -102,6 +102,9 @@ def get_model():
 
 
 LANGUAGE_NAMES = {"he": "עברית", "en": "אנגלית (English)"}
+# Sent next to the question (never saved): the system prompt alone did not beat older answers.
+LANGUAGE_NOTES = {"he": "(הנחיית המערכת: ענה בעברית בלבד, בלי מילים באנגלית בסוגריים.)",
+                  "en": "(System note: answer in English only.)"}
 
 
 def reply_language(text: str, ui_lang: str) -> str:
@@ -153,25 +156,29 @@ def run_tool(db: Session, name: str, args: dict, lang: str) -> str:
 
 def run_turn(db: Session, session: str, text: str, lang: str, model) -> Iterator[dict]:
     """Events for the page: {"type": "text"|"tool"|"done"}. The exchange is saved at the end."""
-    messages = history(db, session) + [{"role": "user", "content": text}]
+    question = {"role": "user", "content": [{"type": "text", "text": text}, {"type": "text", "text": LANGUAGE_NOTES[lang]}]}
+    messages = history(db, session) + [question]
     db.add(Message(session=session, role="user", text=text))
     db.commit()
     pieces: list[str] = []
     try:
         system = system_prompt(db, lang)
         for round_no in range(MAX_TOOL_ROUNDS + 1):
-            turn = None
+            turn, said = None, []
             for item in model.stream(system, messages):
                 if isinstance(item, Turn):
                     turn = item
                 else:
-                    pieces.append(item)
-                    yield {"type": "text", "text": item}
+                    said.append(item)
             db.add(Usage(input_tokens=turn.input_tokens, output_tokens=turn.output_tokens,
                          cost_usd=(turn.input_tokens * PRICE_INPUT + turn.output_tokens * PRICE_OUTPUT) / 1_000_000))
             db.commit()
             uses = [b for b in turn.content if b.get("type") == "tool_use"]
             if turn.stop_reason != "tool_use" or not uses or round_no == MAX_TOOL_ROUNDS:
+                # Only the final answer is shown: text written before a tool call ("I'll check...") is dropped.
+                if answer := "".join(said):
+                    pieces.append(answer)
+                    yield {"type": "text", "text": answer}
                 break
             results = []
             for use in uses:
