@@ -5,6 +5,7 @@ The agent has read-only tools. Nothing it can call changes stock, price or disco
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Iterator
 
@@ -100,9 +101,31 @@ def get_model():
     return FakeModel() if settings.model_provider == "fake" else ClaudeModel()
 
 
-def system_prompt(db: Session) -> str:
-    lines = "\n".join(f"- {c['id']}: {c['name']} / {c['name_en']}" for c in catalog.categories(db))
-    return (ROOT / "app" / "prompts" / "system.md").read_text(encoding="utf-8").replace("{{CATEGORIES}}", lines)
+LANGUAGE_NAMES = {"he": "עברית", "en": "אנגלית (English)"}
+
+
+def reply_language(text: str, ui_lang: str) -> str:
+    """The language of the question decides; the page's language only when it has no letters."""
+    if re.search("[\u05d0-\u05ea]", text):
+        return "he"
+    return "en" if re.search("[A-Za-z]", text) else ui_lang
+
+
+def localize(data, lang: str):
+    """Keep one language in what a tool returns, so the model cannot answer in both."""
+    if isinstance(data, list):
+        return [localize(item, lang) for item in data]
+    if not isinstance(data, dict):
+        return data
+    return {key: localize(data.get(f"{key}_en", value) if lang == "en" else value, lang)
+            for key, value in data.items() if not key.endswith("_en")}
+
+
+def system_prompt(db: Session, lang: str) -> str:
+    name = "name_en" if lang == "en" else "name"
+    lines = "\n".join(f"- {c['id']}: {c[name]}" for c in catalog.categories(db))
+    text = (ROOT / "app" / "prompts" / "system.md").read_text(encoding="utf-8")
+    return text.replace("{{CATEGORIES}}", lines).replace("{{LANGUAGE}}", LANGUAGE_NAMES[lang])
 
 
 def history(db: Session, session: str) -> list[dict]:
@@ -114,7 +137,7 @@ def history(db: Session, session: str) -> list[dict]:
     return messages
 
 
-def run_tool(db: Session, name: str, args: dict) -> str:
+def run_tool(db: Session, name: str, args: dict, lang: str) -> str:
     try:
         if name == "search_products":
             result = catalog.search_products(db, str(args.get("query", "")), str(args.get("category", "")),
@@ -125,7 +148,7 @@ def run_tool(db: Session, name: str, args: dict) -> str:
             result = {"error": "unknown tool"}
     except (KeyError, TypeError, ValueError) as exc:  # the model sees the error and can retry
         result = {"error": type(exc).__name__}
-    return json.dumps(result, ensure_ascii=False)
+    return json.dumps(localize(result, lang), ensure_ascii=False)
 
 
 def run_turn(db: Session, session: str, text: str, lang: str, model) -> Iterator[dict]:
@@ -135,7 +158,7 @@ def run_turn(db: Session, session: str, text: str, lang: str, model) -> Iterator
     db.commit()
     pieces: list[str] = []
     try:
-        system = system_prompt(db)
+        system = system_prompt(db, lang)
         for round_no in range(MAX_TOOL_ROUNDS + 1):
             turn = None
             for item in model.stream(system, messages):
@@ -153,7 +176,7 @@ def run_turn(db: Session, session: str, text: str, lang: str, model) -> Iterator
             results = []
             for use in uses:
                 yield {"type": "tool", "name": use["name"]}
-                results.append({"type": "tool_result", "tool_use_id": use["id"], "content": run_tool(db, use["name"], use.get("input") or {})})
+                results.append({"type": "tool_result", "tool_use_id": use["id"], "content": run_tool(db, use["name"], use.get("input") or {}, lang)})
             messages += [{"role": "assistant", "content": turn.content}, {"role": "user", "content": results}]
         if not "".join(pieces).strip():
             key = "refusal" if turn.stop_reason == "refusal" else "error"

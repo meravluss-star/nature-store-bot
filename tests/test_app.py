@@ -122,3 +122,14 @@ def test_one_browser_does_not_see_another_browsers_chat(signed_in):
     signed_in.cookies.clear()
     signed_in.post("/api/login", json={"password": "test-password"})
     assert signed_in.get("/api/history").json() == []
+
+
+def test_reply_language_follows_the_question():
+    from app.agent import localize, reply_language
+
+    assert reply_language("כמה עולה Vitamin C?", "en") == "he"
+    assert reply_language("Do you have lavender oil?", "he") == "en"
+    assert reply_language("46?", "he") == "he"
+    product = [{"name": "שמן לבנדר", "name_en": "Lavender Oil", "price": 40}]
+    assert localize(product, "he") == [{"name": "שמן לבנדר", "price": 40}]
+    assert localize(product, "en") == [{"name": "Lavender Oil", "price": 40}]

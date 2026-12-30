@@ -12,7 +12,7 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from . import catalog, security
-from .agent import get_model, run_turn
+from .agent import get_model, run_turn, reply_language
 from .config import DAILY_CAP_USD, MAX_MESSAGE_CHARS, ROOT, settings
 from .db import Message, SessionLocal, get_db, init_db, purge_old
 
@@ -140,9 +140,10 @@ async def chat(request: Request, db: Session = Depends(get_db)):
     security.count_message(db, session, security.client_address(request))
 
     cleaned, had_link = security.strip_links(message)
+    lang = reply_language(cleaned, payload.lang)
     reason = "link" if had_link else "cap" if security.spent_today(db) >= DAILY_CAP_USD else None
     if reason:  # answered by the code: the model is not called
-        answer = REPLIES[reason][payload.lang]
+        answer = REPLIES[reason][lang]
         if had_link:
             security.log_event(db, "link")
         db.add_all([Message(session=session, role="user", text=cleaned), Message(session=session, role="assistant", text=answer)])
@@ -153,7 +154,7 @@ async def chat(request: Request, db: Session = Depends(get_db)):
 
     def stream():
         with SessionLocal() as own:  # the request's session may close before the stream ends
-            for event in run_turn(own, session, message, payload.lang, model):
+            for event in run_turn(own, session, message, lang, model):
                 yield from _events([event])
 
     return StreamingResponse(stream(), media_type="text/event-stream",
