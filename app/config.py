@@ -49,6 +49,7 @@ def _env(name: str, default: str = "") -> str:
 @dataclass(frozen=True)
 class Settings:
     environment: str
+    customer_username: str
     customer_password: str
     session_secret: str
     database_url: str
@@ -63,18 +64,19 @@ class Settings:
 def load_settings() -> Settings:
     environment = _env("APP_ENV", "local")
     provider = _env("MODEL_PROVIDER", "anthropic")
+    username = _env("CUSTOMER_USERNAME").strip()
     password = _env("CUSTOMER_PASSWORD")
     secret = _env("SESSION_SECRET")
     if environment == "production":
-        missing = [n for n, v in (("CUSTOMER_PASSWORD", password), ("SESSION_SECRET", secret)) if not v]
+        missing = [n for n, v in (("CUSTOMER_USERNAME", username), ("CUSTOMER_PASSWORD", password), ("SESSION_SECRET", secret)) if not v]
         if missing:
             raise RuntimeError(f"Missing required variables in production: {', '.join(missing)}")
     url = _env("DATABASE_URL", "sqlite:///./local.db")
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             url = "postgresql+psycopg://" + url[len(prefix):]
-    # With no password set nobody can sign in: there is no built-in default.
-    return Settings(environment, password, secret or secrets.token_hex(32), url, _env("ANTHROPIC_API_KEY"), provider)
+    # With no name or password set nobody can sign in: there is no built-in default.
+    return Settings(environment, username, password, secret or secrets.token_hex(32), url, _env("ANTHROPIC_API_KEY"), provider)
 
 
 settings = load_settings()

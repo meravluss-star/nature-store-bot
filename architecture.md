@@ -96,7 +96,7 @@
 
 הערכים נמצאים בסעיף 8 ב-`spec.md`. כולם נאכפים ב-Backend ולא בדף.
 
-בדף כל הלקוחות משתמשים באותה סיסמה, ולכן "30 הודעות לכל לקוח" נספרות לפי דפדפן (cookie) וכתובת IP.
+בדף כל הלקוחות משתמשים באותם שם משתמש וסיסמה, ולכן "30 הודעות לכל לקוח" נספרות לפי דפדפן (cookie) וכתובת IP.
 
 ### שלוש שכבות של הגבלת קצב
 
@@ -144,6 +144,7 @@
 ```text
 ANTHROPIC_API_KEY
 DATABASE_URL
+CUSTOMER_USERNAME
 CUSTOMER_PASSWORD
 OWNER_PASSWORD
 SESSION_SECRET

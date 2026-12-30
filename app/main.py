@@ -51,6 +51,7 @@ async def security_headers(request: Request, call_next):
 
 
 class LoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
     password: str = Field(min_length=1, max_length=200)
 
 
@@ -81,7 +82,7 @@ def health(db: Session = Depends(get_db)):
 
 @app.post("/api/login")
 def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
-    security.check_password(db, payload.password, security.client_address(request))
+    security.check_login(db, payload.username, payload.password, security.client_address(request))
     purge_old(db)
     response.set_cookie(security.COOKIE, security.new_token(), httponly=True, samesite="strict",
                         secure=settings.is_production, max_age=security.SESSION_SECONDS)

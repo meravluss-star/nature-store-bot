@@ -1,21 +1,21 @@
 // The page. Everything from the server is shown with textContent, never as HTML.
 const T = {
   he: {
-    brand: "בריאותי באחריותי", loginLead: "חנות הטבע. הכניסה בסיסמת לקוחות.", password: "סיסמה", enter: "כניסה",
+    brand: "בריאותי באחריותי", loginLead: "חנות הטבע. הכניסה בשם משתמש וסיסמה.", username: "שם משתמש", password: "סיסמה", enter: "כניסה",
     chat: "צ'אט", categories: "קטגוריות", logout: "יציאה", send: "שליחה", newChat: "שיחה חדשה",
     privacy: "אין לשתף פרטים רפואיים או אישיים", placeholder: "שאלה על מוצר…", welcome: "במה אפשר לעזור?",
     searching: "בודק בקטלוג…", out: "אזל מהמלאי", inStock: "במלאי", sale: "הנחה", age: "מגיל (חודשים):",
     filesNotAccepted: "אפשר לשלוח טקסט בלבד, בלי קבצים או תמונות.",
-    errors: { wrong_password: "סיסמה שגויה.", locked: "יותר מדי ניסיונות. נסו שוב בעוד שעה.", too_many: "נסו שוב בעוד שעה.", sign_in: "צריך להיכנס מחדש.", text_only: "אפשר לשלוח טקסט בלבד.", other: "משהו השתבש. נסו שוב." },
+    errors: { wrong_password: "שם משתמש או סיסמה שגויים.", locked: "יותר מדי ניסיונות. נסו שוב בעוד שעה.", too_many: "נסו שוב בעוד שעה.", sign_in: "צריך להיכנס מחדש.", text_only: "אפשר לשלוח טקסט בלבד.", other: "משהו השתבש. נסו שוב." },
     starters: ["יש לכם שמן לבנדר?", "מה יש לכם לשינה?", "יש מבצע על שמנים?", "האם ויטמין C כשר?"],
   },
   en: {
-    brand: "My Health, My Responsibility", loginLead: "The nature store. Sign in with the customer password.", password: "Password", enter: "Enter",
+    brand: "My Health, My Responsibility", loginLead: "The nature store. Sign in with the customer name and password.", username: "Username", password: "Password", enter: "Enter",
     chat: "Chat", categories: "Categories", logout: "Sign out", send: "Send", newChat: "New chat",
     privacy: "Do not share medical or personal details", placeholder: "Ask about a product…", welcome: "How can I help?",
     searching: "Checking the catalog…", out: "Out of stock", inStock: "In stock", sale: "off", age: "From age (months):",
     filesNotAccepted: "Text only, please. Files and images are not accepted.",
-    errors: { wrong_password: "Wrong password.", locked: "Too many attempts. Try again in an hour.", too_many: "Try again in an hour.", sign_in: "Please sign in again.", text_only: "Text only, please.", other: "Something went wrong. Try again." },
+    errors: { wrong_password: "Wrong username or password.", locked: "Too many attempts. Try again in an hour.", too_many: "Try again in an hour.", sign_in: "Please sign in again.", text_only: "Text only, please.", other: "Something went wrong. Try again." },
     starters: ["Do you have lavender oil?", "What do you have for sleep?", "Are there deals on oils?", "Is Vitamin C kosher?"],
   },
 };
@@ -188,7 +188,7 @@ $("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("login-error").textContent = "";
   try {
-    await api("/api/login", { method: "POST", body: JSON.stringify({ password: $("password").value }) });
+    await api("/api/login", { method: "POST", body: JSON.stringify({ username: $("username").value, password: $("password").value }) });
     $("password").value = "";
     show("chat");
     await loadHistory();

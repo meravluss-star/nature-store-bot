@@ -39,5 +39,10 @@
 - do: כתובת וסיסמה למרצה
 - done when: נשלח
 
+## שינוי: שם משתמש בכניסה
+- do: להוסיף ב-Railway את `CUSTOMER_USERNAME` **לפני** מיזוג ה-PR, ולמזג
+- done when: `/health` מחזיר ok, וכניסה עם שם משתמש וסיסמה עובדת
+- rollback: Redeploy לגרסה הקודמת
+
 ## לא בגרסה הזו
 אין דוח בוקר (cron), אין סביבת staging, אין Dockerfile.
