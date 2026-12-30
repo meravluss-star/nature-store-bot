@@ -18,3 +18,6 @@ test.todo('13. a product request notifies the owner and the reply is emailed (#1
 test.todo('14. stock, sales, returns and profit match a manual calculation (#13)');
 test.todo('15. sales and returns update the stock and the reports (#12)');
 test.todo('16. products are listed by category with their kosher mark (#3)');
+test.todo('17. a link is never opened, is refused and is stored as removed (#27)');
+test.todo('18. files and images from a customer are rejected (#27)');
+test.todo('19. five wrong passwords block the login for an hour (#27)');
