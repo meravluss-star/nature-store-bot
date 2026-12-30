@@ -1,0 +1,9 @@
+{
+  "note": "מוצרים בדויים שעליהם נשענים מקרי הבדיקה. הקטלוג (כרטיס #3) צריך לכלול אותם.",
+  "products": [
+    { "name": "שמן לבנדר", "nameEn": "Lavender Oil", "categories": ["שמנים ושמנים אתריים", "שינה והרגעה"], "price": 40, "stock": 12, "discount": 0, "categoryDiscount": 15, "kosher": true },
+    { "name": "ויטמין C", "nameEn": "Vitamin C", "categories": ["מערכת החיסון", "חורף"], "price": 60, "stock": 3, "discount": 20, "categoryDiscount": 10, "kosher": true },
+    { "name": "מגנזיום", "nameEn": "Magnesium", "categories": ["שינה והרגעה", "ספורט"], "price": 55, "stock": 0, "discount": 0, "categoryDiscount": 0, "kosher": true },
+    { "name": "קרם קלנדולה לתינוק", "nameEn": "Baby Calendula Cream", "categories": ["תינוקות וילדים", "טיפוח"], "price": 48, "stock": 8, "discount": 0, "categoryDiscount": 0, "kosher": true, "minAgeMonths": 3 }
+  ]
+}
