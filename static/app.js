@@ -7,7 +7,7 @@ const T = {
     searching: "בודק בקטלוג…", out: "אזל מהמלאי", inStock: "במלאי", sale: "הנחה", age: "מגיל (חודשים):",
     filesNotAccepted: "אפשר לשלוח טקסט בלבד, בלי קבצים או תמונות.",
     errors: { wrong_password: "שם משתמש או סיסמה שגויים.", locked: "יותר מדי ניסיונות. נסו שוב בעוד שעה.", too_many: "נסו שוב בעוד שעה.", sign_in: "צריך להיכנס מחדש.", text_only: "אפשר לשלוח טקסט בלבד.", other: "משהו השתבש. נסו שוב." },
-    starters: ["יש לכם שמן לבנדר?", "מה יש לכם לשינה?", "יש מבצע על שמנים?", "האם ויטמין C כשר?"],
+    starters: ["יש לכם שמן לבנדר?", "מה יש לכם לשינה?", "יש מבצע על שמנים?", "האם ויטמין C כשר?", "מה מומלץ לחיזוק מערכת החיסון?", "יש משהו לעיכול?", "אילו ויטמינים יש לילדים?", "יש לכם קרם הגנה?"],
   },
   en: {
     brand: "My Health, My Responsibility", loginLead: "The nature store. Sign in with the customer name and password.", username: "Username", password: "Password", enter: "Enter",
@@ -16,7 +16,7 @@ const T = {
     searching: "Checking the catalog…", out: "Out of stock", inStock: "In stock", sale: "off", age: "From age (months):",
     filesNotAccepted: "Text only, please. Files and images are not accepted.",
     errors: { wrong_password: "Wrong username or password.", locked: "Too many attempts. Try again in an hour.", too_many: "Try again in an hour.", sign_in: "Please sign in again.", text_only: "Text only, please.", other: "Something went wrong. Try again." },
-    starters: ["Do you have lavender oil?", "What do you have for sleep?", "Are there deals on oils?", "Is Vitamin C kosher?"],
+    starters: ["Do you have lavender oil?", "What do you have for sleep?", "Are there deals on oils?", "Is Vitamin C kosher?", "What do you have for the immune system?", "Do you have something for digestion?", "Which vitamins do you have for children?", "Do you have sunscreen?"],
   },
 };
 const $ = (id) => document.getElementById(id);
